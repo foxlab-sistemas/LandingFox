@@ -29,6 +29,16 @@
       var d = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
       try { seen = localStorage.getItem('foxlab-visto') === '1'; } catch (e) { }
       if (!reduce) { d.classList.add('fx'); if (!seen) d.classList.add('intro-on'); }
+      /* Idioma: ?lang= > elección guardada > idioma del navegador */
+      var lang = null;
+      try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'es' || q === 'en') { lang = q; localStorage.setItem('foxlab-lang', q); } } catch (e) { }
+      if (!lang) { try { lang = localStorage.getItem('foxlab-lang'); } catch (e) { } }
+      if (lang !== 'es' && lang !== 'en') {
+        var ls = navigator.languages || [navigator.language || 'es'];
+        lang = ls.some(function (l) { return /^es/i.test(l); }) || !ls.length ? 'es' : 'en';
+      }
+      window.__foxlabLang = lang;
+      if (lang === 'en') { d.lang = 'en'; d.classList.add('lang-pending'); setTimeout(function () { d.classList.remove('lang-pending'); }, 2000); }
     })();
   </script>
   <style>
@@ -438,6 +448,73 @@ TYPE    Space Grotesk (títulos) + Inter (textos). LAYOUT 12 col · 1200px · me
       .nav .lnk,
       .nav .dot {
         display: none
+      }
+    }
+
+    /* Selector de idioma */
+    .lang-pending body {
+      visibility: hidden
+    }
+
+    .lang {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font: 600 13px/1 var(--f-text);
+      letter-spacing: .08em
+    }
+
+    .lang-b {
+      appearance: none;
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      min-height: 44px;
+      min-width: 34px;
+      padding: 0 6px;
+      cursor: pointer;
+      opacity: .62;
+      text-decoration: none
+    }
+
+    .lang-b:hover {
+      opacity: 1
+    }
+
+    .lang-b[aria-pressed=true] {
+      opacity: 1;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
+      text-decoration-color: var(--naranja)
+    }
+
+    .hdr.light .lang-b[aria-pressed=true] {
+      text-decoration-color: var(--naranja-profundo)
+    }
+
+    .lang-sep {
+      opacity: .4
+    }
+
+    @media (max-width:720px) {
+      .nav {
+        gap: 12px
+      }
+
+      /* en celular queda solo el botón del otro idioma */
+      .lang-b[aria-pressed=true],
+      .lang-sep {
+        display: none
+      }
+    }
+
+    @media (max-width:380px) {
+      .nav .btn.sm {
+        padding: 0 14px;
+        font-size: 13px
       }
     }
 
@@ -1868,6 +1945,9 @@ TYPE    Space Grotesk (títulos) + Inter (textos). LAYOUT 12 col · 1200px · me
         <a class="lnk" href="#servicios">Servicios</a><span class="dot" aria-hidden="true">·</span>
         <a class="lnk" href="#proyectos">Proyectos</a><span class="dot" aria-hidden="true">·</span>
         <a class="lnk" href="#contacto">Contacto</a>
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-b" data-lang="es" lang="es" aria-pressed="true">ES<span class="sr"> · Español</span></button><span class="lang-sep" aria-hidden="true">/</span><button type="button" class="lang-b" data-lang="en" lang="en" aria-pressed="false">EN<span class="sr"> · English</span></button>
+        </div>
         <a class="btn sm" href="#contacto">Contanos tu idea</a>
       </nav>
     </div>
@@ -2413,6 +2493,218 @@ TYPE    Space Grotesk (títulos) + Inter (textos). LAYOUT 12 col · 1200px · me
     </div>
   </section>
 
+  <script>
+    /* ---------- Idioma: español (original) / inglés ----------
+       El HTML queda escrito en español. Este diccionario reemplaza textos y atributos
+       (aria-label, alt, placeholder, meta) cuando se elige inglés. Para sumar un texto
+       nuevo, agregá su versión en español y su traducción. */
+    window.I18N = (function () {
+      var EN = {
+        "Foxlab · Laboratorio digital": "Foxlab · Digital lab",
+        "Laboratorio digital. IA, automatizaciones, sistemas, webs y dispositivos conectados a medida para negocios reales.": "Digital lab. Custom AI, automations, systems, websites and connected devices for real businesses.",
+        "Foxlab, ir al inicio": "Foxlab, go to home",
+        "Principal": "Main",
+        "Servicios": "Services",
+        "Proyectos": "Projects",
+        "Contacto": "Contact",
+        "Contanos tu idea": "Tell us your idea",
+        "Laboratorio digital": "Digital lab",
+        "Tu negocio,": "Your business,",
+        "listo para lo": "ready for",
+        "que viene.": "what’s next.",
+        "Webs, sistemas, automatizaciones, IA y dispositivos conectados, a medida. Vos traés la idea o el problema; nosotros lo hacemos funcionar.": "Custom websites, systems, automations, AI and connected devices. You bring the idea or the problem; we make it work.",
+        "Bajá para ver cómo trabajamos": "Scroll to see how we work",
+        "Foxlab es un laboratorio de soluciones digitales. Ayudamos a negocios, profesionales y pymes a sumarse a la nueva etapa digital y a trabajar mejor.": "Foxlab is a digital solutions lab. We help businesses, professionals and SMBs step into the new digital era and work better.",
+        "Del dato al resultado": "From data to results",
+        "Tu negocio ya genera datos. Los ponemos a trabajar.": "Your business already generates data. We put it to work.",
+        "Datos": "Data",
+        "Ventas, consultas, stock, sensores: lo que tu negocio ya produce todos los días.": "Sales, inquiries, stock, sensors: what your business already produces every day.",
+        "Decisiones": "Decisions",
+        "La IA y tus sistemas los ordenan y te dicen qué conviene hacer, o lo hacen solos.": "AI and your systems organize it and tell you what to do next, or do it on their own.",
+        "Resultados": "Results",
+        "Menos horas perdidas, más consultas respondidas, más ventas.": "Fewer wasted hours, more inquiries answered, more sales.",
+        "Qué hacemos": "What we do",
+        "Si se puede resolver con tecnología, lo hacemos a tu medida.": "If technology can solve it, we build it to fit you.",
+        "La IA, aplicada a tu negocio.": "AI, applied to your business.",
+        "Asistentes que responden consultas, ordenan pedidos o resumen información.": "Assistants that answer inquiries, organize orders or summarize information.",
+        "Menos tareas a mano, más tiempo para vender.": "Less manual work, more time to sell.",
+        "Automatizaciones que conectan las herramientas que ya usás.": "Automations that connect the tools you already use.",
+        "Un sistema hecho a la medida de cómo trabajás.": "A system built around the way you work.",
+        "Stock, pedidos, turnos: todo en un solo lugar, ordenado como ya trabajás.": "Stock, orders, appointments: all in one place, organized the way you already work.",
+        "Probamos tu idea con un producto real.": "We test your idea with a real product.",
+        "Una primera versión que funciona, y la escalamos cuando funciona.": "A working first version, scaled up once it proves itself.",
+        "Tu presencia online, resuelta.": "Your online presence, sorted.",
+        "Webs y landing pages que te hacen encontrar y te traen consultas.": "Websites and landing pages that get you found and bring in inquiries.",
+        "Tu negocio, conectado al mundo físico.": "Your business, connected to the physical world.",
+        "Sensores y dispositivos que miden, avisan y se integran con tus sistemas: stock, temperatura, accesos.": "Sensors and devices that measure, send alerts and plug into your systems: stock, temperature, access.",
+        "Inteligencia artificial": "Artificial intelligence",
+        "La IA ya llegó a tu rubro. Te ayudamos a usarla a tu favor.": "AI has already reached your industry. We help you make it work for you.",
+        "Tu WhatsApp atiende aunque tu negocio esté cerrado.": "Your WhatsApp answers even when your business is closed.",
+        "Conversación de ejemplo: un cliente pide un turno a las 23:04 y recibe una respuesta automática con los horarios disponibles.": "Sample conversation: at 23:04 a customer asks for an appointment and gets an automatic reply with the available times.",
+        "Cliente": "Customer",
+        "en línea": "online",
+        "Hola, ¿tienen turno para mañana a la tarde?": "Hi, do you have an appointment tomorrow afternoon?",
+        "Respuesta automática": "Automatic reply",
+        "Hola. Mañana hay turnos a las 17:30 y a las 18:15. ¿Te reservo alguno?": "Hi. Tomorrow we have openings at 17:30 and 18:15. Shall I book one for you?",
+        "El de las 17:30, porfa.": "The 17:30 one, please.",
+        "Listo, quedó reservado para mañana a las 17:30. Te mandamos un recordatorio una hora antes.": "Done, you’re booked for tomorrow at 17:30. We’ll send you a reminder an hour before.",
+        "Conversación de ejemplo, para mostrar cómo funciona.": "Sample conversation, to show how it works.",
+        "Primero medimos cuánto tiempo te lleva hoy esa tarea.": "First, we measure how long that task takes you today.",
+        "Te explicamos cada herramienta en una frase.": "We explain each tool in one sentence.",
+        "Si algo conviene que lo siga haciendo una persona, te lo decimos.": "If something is better left to a person, we tell you.",
+        "Cómo pensamos": "How we think",
+        "Cinco ideas que guían cada proyecto.": "Five ideas that guide every project.",
+        "Ingenio": "Ingenuity",
+        "Buscamos la solución más inteligente, no la más complicada.": "We look for the smartest solution, not the most complicated one.",
+        "Cómo se ve en el trabajo": "What it looks like in practice",
+        "Una landing que resuelve en una pantalla lo que otro haría en cinco. Una automatización que reemplaza una tarea repetitiva en lugar de un sistema entero.": "A landing page that does in one screen what others would do in five. An automation that replaces a repetitive task instead of an entire system.",
+        "Claridad": "Clarity",
+        "Hablamos, diseñamos y programamos para que se entienda.": "We talk, design and code so everything is easy to understand.",
+        "Presupuestos legibles, interfaces obvias, código documentado. Cada herramienta con IA se explica en una frase.": "Readable quotes, obvious interfaces, documented code. Every AI tool explained in one sentence.",
+        "Propósito": "Purpose",
+        "Cada pieza tiene un objetivo de negocio medible.": "Every piece has a measurable business goal.",
+        "Antes de diseñar, definimos qué tiene que lograr: consultas, ventas, horas ahorradas.": "Before designing, we define what it has to achieve: inquiries, sales, hours saved.",
+        "Cercanía": "Partnership",
+        "Te acompañamos; no te dejamos solo con la tecnología.": "We stay by your side; we don’t leave you alone with the technology.",
+        "Explicamos sin tecnicismos y respondemos como personas, también cuando hablamos de IA.": "We explain without jargon and answer like people, even when we talk about AI.",
+        "Rigor": "Rigor",
+        "Somos un laboratorio: probamos, medimos y mejoramos.": "We’re a lab: we test, measure and improve.",
+        "Pruebas en distintos dispositivos, revisión de velocidad, seguimiento después del lanzamiento y control de lo que responde cada herramienta con IA.": "Testing on different devices, speed checks, follow-up after launch and review of what every AI tool answers.",
+        "Cómo trabajamos": "How we work",
+        "Entendés cada paso.": "You understand every step.",
+        "Te mostramos avances cada semana y podés pedir cambios en cada etapa.": "We show you progress every week and you can ask for changes at every stage.",
+        "ETAPA 1": "STAGE 1",
+        "ETAPA 2": "STAGE 2",
+        "ETAPA 3": "STAGE 3",
+        "ETAPA 4": "STAGE 4",
+        "ETAPA 5": "STAGE 5",
+        "ETAPA 6": "STAGE 6",
+        "Escuchamos": "We listen",
+        "Nos contás tu negocio, la idea o el problema que te lleva tiempo.": "You tell us about your business, the idea or the problem that eats up your time.",
+        "Definimos qué tiene que lograr": "We define what it has to achieve",
+        "Consultas, ventas u horas ahorradas: un objetivo que se pueda medir.": "Inquiries, sales or hours saved: a goal you can measure.",
+        "Diseñamos y desarrollamos": "We design and build",
+        "Con avances periódicos, para que veas cómo va y opines a tiempo.": "With regular updates, so you can see how it’s going and weigh in on time.",
+        "Probamos en distintos dispositivos": "We test on different devices",
+        "Celular, computadora y tablet, antes de que lo vea tu cliente.": "Phone, computer and tablet, before your customers see it.",
+        "Lanzamos": "We launch",
+        "Lo publicamos y te mostramos cómo usarlo.": "We publish it and show you how to use it.",
+        "Medimos y mejoramos": "We measure and improve",
+        "Seguimos los resultados después del lanzamiento y ajustamos lo que haga falta.": "We track results after launch and adjust whatever is needed.",
+        "Para quién trabajamos": "Who we work with",
+        "Comercios": "Shops",
+        "Profesionales": "Professionals",
+        "Emprendimientos": "Startups",
+        "Pymes": "SMBs",
+        "Negocios que quieren sumar IA": "Businesses ready to add AI",
+        "Comercios locales": "Local shops",
+        "Tu negocio también puede estar online, y vas a entender cada paso.": "Your business can be online too, and you’ll understand every step.",
+        "Una web que trabaja por vos mientras atendés.": "A website that works for you while you’re busy with clients.",
+        "Probamos tu idea con un producto real, y lo escalamos cuando funciona.": "We test your idea with a real product, and scale it once it works.",
+        "Te mostramos qué puede hacer la IA en tu negocio, y la ponemos a trabajar.": "We show you what AI can do for your business, and we put it to work.",
+        "Ideas que ya funcionan.": "Ideas that already work.",
+        "Video de La memoria del territorio: mapas de Argentina con la lluvia en azul y las detecciones de fuego en naranja.": "Video of La memoria del territorio: maps of Argentina with rainfall in blue and fire detections in orange.",
+        "Visualización de datos": "Data visualization",
+        "Exploración interactiva de 7 años de datos satelitales: cuándo llueve y cuándo arde cada región de Argentina.": "Interactive exploration of 7 years of satellite data: when each region of Argentina gets rain and when it burns.",
+        "carrusel": "carousel",
+        "Capturas de Bicicletería 2 de Abril": "Screenshots of Bicicletería 2 de Abril",
+        "Portada de la web: bicicleta de montaña y botones para ver el catálogo o escribir por WhatsApp.": "Website home: a mountain bike and buttons to browse the catalog or message on WhatsApp.",
+        "Ficha de producto con precio, características y botón para consultar por WhatsApp.": "Product page with price, features and a button to ask on WhatsApp.",
+        "Sección Dónde estamos: dirección, horarios, contacto y mapa.": "“Dónde estamos” (where we are) section: address, opening hours, contact and map.",
+        "Taller de Publicaciones: el panel que arma la historia de Instagram con foto, precio y contacto.": "Taller de Publicaciones: the panel that builds the Instagram story with photo, price and contact.",
+        "Registro de publicaciones: historias visibles, programadas y que se repiten solas.": "Post log: stories that are live, scheduled or set to repeat automatically.",
+        "Ver captura 1 de 5": "View screenshot 1 of 5",
+        "Ver captura 2 de 5": "View screenshot 2 of 5",
+        "Ver captura 3 de 5": "View screenshot 3 of 5",
+        "Ver captura 4 de 5": "View screenshot 4 of 5",
+        "Ver captura 5 de 5": "View screenshot 5 of 5",
+        "Web + sistema a medida": "Website + custom system",
+        "Catálogo online que lleva cada consulta a WhatsApp, Mercado Libre o Marketplace, según dónde esté publicado el producto, y un panel que automatiza las historias de Instagram.": "An online catalog that sends each inquiry to WhatsApp, Mercado Libre or Marketplace, depending on where the product is listed, plus a panel that automates Instagram stories.",
+        "Esquema: tres exportaciones CSV entran a una automatización que calcula indicadores, arma tablas y gráficos y redacta el análisis con IA; sale un informe con formato institucional. 38 informes generados; el trabajo pasó de 7 a 10 días a 1 o 2 horas.": "Diagram: three CSV exports feed an automation that calculates indicators, builds tables and charts and writes the analysis with AI; out comes a report in the institutional format. 38 reports generated; the work went from 7–10 days to 1–2 hours.",
+        "Datos del sistema": "System data",
+        "Automatización": "Automation",
+        "Informe": "Report",
+        "Indicadores": "Indicators",
+        "Tablas y gráficos": "Tables and charts",
+        "Análisis con IA": "AI analysis",
+        "Resumen · IA": "Summary · AI",
+        "informes": "reports",
+        "7–10 días de trabajo manual": "7–10 days of manual work",
+        "1–2 horas": "1–2 hours",
+        "Informes estadísticos con IA": "AI-powered statistical reports",
+        "Automatización + IA": "Automation + AI",
+        "Para la Municipalidad de Rosario: lee los datos de los Centros Cuidar, arma tablas y gráficos y redacta el análisis con IA siguiendo la plantilla institucional. 38 informes generados; el trabajo pasó de 7–10 días a 1–2 horas.": "For the City of Rosario: it reads data from the Centros Cuidar, builds tables and charts and writes the analysis with AI following the institutional template. 38 reports generated; the work went from 7–10 days to 1–2 hours.",
+        "Contanos qué te lleva horas cada semana.": "Tell us what takes you hours every week.",
+        "Te mostramos cómo resolverlo.": "We’ll show you how to solve it.",
+        "Tu nombre": "Your name",
+        "Contanos cómo te llamás.": "Tell us your name.",
+        "Negocio o rubro": "Business or industry",
+        "Por ejemplo: bicicletería, estudio contable": "For example: bike shop, accounting firm",
+        "¿Qué te gustaría resolver?": "What would you like to solve?",
+        "Por ejemplo: respondo los mismos mensajes todos los días": "For example: I answer the same messages every day",
+        "Escribí, aunque sea en una frase, qué querés resolver.": "Write, even in one sentence, what you want to solve.",
+        "WhatsApp o email": "WhatsApp or email",
+        "Dejanos un WhatsApp o un email para responderte.": "Leave us a WhatsApp number or an email so we can reply.",
+        "Listo. Ya recibimos tu mensaje; te respondemos pronto.": "Done. We got your message; we’ll get back to you soon.",
+        "No pudimos enviar el mensaje. Revisá tu conexión y volvé a intentar; tus datos siguen ahí.": "We couldn’t send your message. Check your connection and try again; your details are still there.",
+        "Vista previa: el envío todavía no está conectado [A CONFIRMAR]. Tus datos siguen ahí.": "Preview: sending isn’t connected yet [TO CONFIRM]. Your details are still there.",
+        "Secciones": "Sections",
+        "Redes": "Social",
+        "Contacto directo": "Direct contact",
+        "Hecho en Rosario con método.": "Made in Rosario, with method.",
+        "Esta página se escapó como un zorro.": "This page slipped away like a fox.",
+        "Volvé al inicio y seguimos desde ahí.": "Head back home and we’ll pick it up from there.",
+        "Volver al inicio": "Back to home"
+      };
+      var norm = function (s) { return s.replace(/\s+/g, ' ').trim(); };
+      var ATTRS = ['aria-label', 'alt', 'placeholder', 'title', 'aria-roledescription', 'content'];
+      var d = document.documentElement, nodes = [], attrs = [], listeners = [];
+      var api = { lang: 'es' };
+
+      document.querySelectorAll('.reveal-text').forEach(function (el) { el.dataset.es = norm(el.textContent); });
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) { return n.parentNode.closest && n.parentNode.closest('script,style') ? 2 : (EN[norm(n.data)] ? 1 : 3); }
+      });
+      for (var n; (n = walker.nextNode());) {
+        var m = n.data.match(/^(\s*)[\s\S]*?(\s*)$/);
+        nodes.push({ n: n, es: n.data, k: norm(n.data), a: m[1], b: m[2] });
+      }
+      document.querySelectorAll('[' + ATTRS.join('],[') + ']').forEach(function (el) {
+        ATTRS.forEach(function (a) { var v = el.getAttribute(a); if (v && EN[norm(v)]) attrs.push({ el: el, a: a, es: v, k: norm(v) }); });
+      });
+      var titleES = document.title, ogLocale = document.querySelector('meta[property="og:locale"]');
+
+      api.tr = function (es) { return api.lang === 'en' ? (EN[norm(es)] || es) : es; };
+      api.on = function (fn) { listeners.push(fn); };
+      api.set = function (lang) {
+        var en = lang === 'en';
+        api.lang = en ? 'en' : 'es';
+        d.lang = en ? 'en' : 'es-AR';
+        nodes.forEach(function (o) { o.n.data = en ? o.a + EN[o.k] + o.b : o.es; });
+        attrs.forEach(function (o) { o.el.setAttribute(o.a, en ? EN[o.k] : o.es); });
+        document.querySelectorAll('.reveal-text:not([data-split])').forEach(function (el) { el.textContent = api.tr(el.dataset.es); });
+        document.title = en ? (EN[norm(titleES)] || titleES) : titleES;
+        if (ogLocale) ogLocale.content = en ? 'en_US' : 'es_AR';
+        document.querySelectorAll('.lang-b').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === api.lang)); });
+        listeners.forEach(function (fn) { fn(api.lang); });
+      };
+
+      document.querySelectorAll('.lang-b').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (b.dataset.lang === api.lang) return;
+          try { localStorage.setItem('foxlab-lang', b.dataset.lang); } catch (e) { }
+          api.set(b.dataset.lang);
+          /* en celular el botón desaparece: el foco pasa al del otro idioma */
+          var other = document.querySelector('.lang-b[data-lang="' + (api.lang === 'en' ? 'es' : 'en') + '"]');
+          if (other && getComputedStyle(b).display === 'none') other.focus();
+        });
+      });
+
+      api.set(window.__foxlabLang === 'en' ? 'en' : 'es');
+      d.classList.remove('lang-pending');
+      return api;
+    })();
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
@@ -2433,6 +2725,9 @@ TYPE    Space Grotesk (títulos) + Inter (textos). LAYOUT 12 col · 1200px · me
         ko: 'No pudimos enviar el mensaje. Revisá tu conexión y volvé a intentar; tus datos siguen ahí.',
         demo: 'Vista previa: el envío todavía no está conectado [A CONFIRMAR]. Tus datos siguen ahí.'
       };
+      let statusKey = '';
+      const say = (k, cls) => { statusKey = k; statusEl.className = 'status' + (cls ? ' ' + cls : ''); statusEl.textContent = I18N.tr(MSG[k]); };
+      I18N.on(() => { if (statusKey) statusEl.textContent = I18N.tr(MSG[statusKey]); });
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         let first = null;
@@ -2446,15 +2741,16 @@ TYPE    Space Grotesk (títulos) + Inter (textos). LAYOUT 12 col · 1200px · me
         }
         if (first) { first.focus(); return; }
         statusEl.className = 'status';
-        if (!ACCESS_KEY) { statusEl.textContent = MSG.demo; return; }
+        if (!ACCESS_KEY) { say('demo'); return; }
         try {
           const data = new FormData(form);
           data.append('access_key', ACCESS_KEY);
+          data.append('idioma', I18N.lang === 'en' ? 'Inglés' : 'Español');
           const r = await fetch(ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
           const j = await r.json().catch(() => ({}));
           if (!r.ok || !j.success) throw 0;
-          statusEl.className = 'status ok'; statusEl.textContent = MSG.ok; form.reset();
-        } catch (_) { statusEl.className = 'status ko'; statusEl.textContent = MSG.ko; }
+          say('ok', 'ok'); form.reset();
+        } catch (_) { say('ko', 'ko'); }
       });
 
       /* ---------- Header: versión del logo según el fondo ---------- */
@@ -2745,8 +3041,22 @@ document.querySelectorAll('.carousel').forEach(c => {
 
         /* Partir el texto del concepto en palabras */
         const rt = document.querySelector('.reveal-text');
-        rt.setAttribute('aria-label', rt.textContent);
-        rt.innerHTML = rt.textContent.trim().split(/\s+/).map(w => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+        const mixWord = gsap.utils.interpolate('#5F5F63', '#0F0F10');
+        const rv = { p: 0 }; let words = [];
+        const paintReveal = () => {
+          const n = words.length, K = 3.75; /* cada palabra tarda lo que 3,75 pasos del barrido */
+          words.forEach((w, i) => { w.style.color = mixWord(Math.min(1, Math.max(0, (rv.p * (n - 1 + K) - i) / K))); });
+        };
+        const splitReveal = txt => {
+          rt.dataset.split = '1';
+          rt.setAttribute('aria-label', txt);
+          rt.innerHTML = txt.split(/\s+/).map(w => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+          words = [...rt.querySelectorAll('.w')];
+          paintReveal();
+        };
+        splitReveal(I18N.tr(rt.dataset.es));
+        /* Al cambiar de idioma: rearmar el texto y recalcular los anchos de las galerías */
+        I18N.on(() => { splitReveal(I18N.tr(rt.dataset.es)); ScrollTrigger.refresh(); });
 
         /* ---------- 0 · Intro + entrada del hero ---------- */
         const heroLines = gsap.utils.toArray('.hero .display .ln > span');
@@ -2814,14 +3124,13 @@ document.querySelectorAll('.carousel').forEach(c => {
             .to(['.hero .glow', '.hero .beam'], { opacity: 0, duration: .3 }, .35);
 
           /* 2 · Concepto: el texto se revela palabra por palabra */
-          const words = gsap.utils.toArray('.reveal-text .w');
-          gsap.set(words, { color: '#5F5F63' });
+          rv.p = 0; paintReveal();
           if (desk) {
             gsap.timeline({ scrollTrigger: { trigger: '.concept-stage', start: 'top top', end: '+=120%', scrub: .6, pin: true, anticipatePin: 1 } })
-              .to(words, { color: '#0F0F10', stagger: .08, duration: .3, ease: EASE.none })
-              .to({}, { duration: .5 });
+              .to(rv, { p: 1, duration: 1, ease: EASE.none, onUpdate: paintReveal })
+              .to({}, { duration: .25 });
           } else {
-            gsap.to(words, { color: '#0F0F10', stagger: .1, ease: EASE.none, scrollTrigger: { trigger: '.reveal-text', start: 'top 80%', end: 'bottom 45%', scrub: .5 } });
+            gsap.to(rv, { p: 1, ease: EASE.none, onUpdate: paintReveal, scrollTrigger: { trigger: '.reveal-text', start: 'top 80%', end: 'bottom 45%', scrub: .5 } });
           }
 
           /* 3 · Datos → Decisiones → Resultados */
